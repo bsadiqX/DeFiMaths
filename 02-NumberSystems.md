@@ -2,7 +2,7 @@
 
 ## 1.1 Number Systems: What They Are and Why They Exist
 
-A number system is an agreed-upon method for writing down quantities using a fixed set of symbols. Different number systems use different numbers of symbols, and the number of distinct symbols available is called the **base** (or radix).
+A number system is an agreed-upon method for writing down quantities using a fixed set of symbols. Different number systems use different numbers of symbols, and the number of available symbols is called the base (or radix) of the number system.
 
 The decimal system has a base of 10. It uses ten symbols: 0, 1, 2, 3, 4, 5, 6, 7, 8, and 9. When you run out of single digit symbols, you move to two digit numbers, such as 10, 11, and 12. When you run out of two digit combinations, you move to three digit numbers, such as 100, 101, and 102. The base determines when you run out of available digits at each position.
 
@@ -49,22 +49,111 @@ The pattern is always the same: \(n\) bits can represent \(2^n\) different combi
 
 ### The Byte: Eight Bits Grouped Together
 
-Working with individual bits is inconvenient. A single bit can only represent one of two possible states. To represent anything more complex like a letter, a number, or a colour, you need more bits working together. Computers therefore commonly group bits into units of eight. A group of eight bits is called a byte.
+A single bit can hold only one of two possible values: `0` or `1`. This is useful, but one bit alone cannot represent much information.
 
-One byte can represent:
+To represent more information, computers group bits together. A common group consists of eight bits, called a **byte**.
+
+Consider what happens when we combine eight bits. Each bit has two possible states, so eight bits can produce:
 
 \[
 2^8 = 256
 \]
 
-different values, from 0 (which is `00000000` in binary) to 255 (which is `11111111` in binary). Digital information is commonly measured in bytes and larger units derived from bytes.
+different combinations.
+
+For example, these are the smallest and largest combinations when interpreted as an unsigned binary number:
+
+- `00000000` = 0
+- `11111111` = 255
+
+Therefore, one byte can represent **256 different values**, ranging from 0 to 255.
+
+A byte does not inherently mean a number, though. It is simply a group of eight bits. How we interpret those bits depends on what they represent.
 
 For example:
 
-- A text character may occupy one or more bytes, depending on its encoding.
-- A typical photograph may occupy several million bytes.
-- An Ethereum address is 20 bytes.
-- An Ethereum private key is 32 bytes.
+- A byte can represent a number.
+- A byte can represent a character, depending on the text encoding.
+- A byte can represent part of an image, such as a colour component.
+
+Digital information is commonly measured in bytes and larger units derived from bytes.
+
+In Ethereum:
+
+- An address occupies 20 bytes.
+- A private key occupies 32 bytes.
+- A `bytes32` value occupies 32 bytes.
+
+### Bitmaps: Using Bits as Individual Flags
+
+So far, we've learned that eight bits make one byte and that eight bits can represent 256 different combinations.
+
+But here's something important: **we don't always have to interpret those eight bits as one number. We can also treat each bit as an independent flag.**
+
+Consider this byte:
+
+```text
+00000101
+```
+
+We can interpret it in two different ways.
+
+**1. Interpret all eight bits as one number**
+
+```text
+00000101 = 5
+```
+
+Here, the eight bits work together to represent the number 5.
+
+**2. Interpret each bit as an independent flag**
+
+```text
+Bit position:  7 6 5 4 3 2 1 0
+Bit value:     0 0 0 0 0 1 0 1
+```
+
+Here, each bit represents a separate flag:
+
+- Bit 0 is `1` — ON.
+- Bit 1 is `0` — OFF.
+- Bit 2 is `1` — ON.
+- Bits 3–7 are `0` — OFF.
+
+We are no longer interested in the entire byte as one number. We are interested in the individual state of each bit.
+
+### What Is a Bitmap?
+
+A **bitmap** is a way of using individual bits to store information, usually representing whether something is ON or OFF, true or false, or set or unset.
+
+For example, imagine we want to track whether eight users have completed registration.
+
+| User | Bit value | Registration |
+|---|---:|---|
+| User 0 | 1 | Registered |
+| User 1 | 0 | Not registered |
+| User 2 | 1 | Registered |
+| User 3 | 0 | Not registered |
+| User 4 | 0 | Not registered |
+| User 5 | 0 | Not registered |
+| User 6 | 0 | Not registered |
+| User 7 | 0 | Not registered |
+
+We can store all eight registration states in a single byte:
+
+```text
+00000101
+```
+
+Instead of storing eight separate boolean values, we store eight flags inside one byte.
+
+Solidity provides `uint256`, an unsigned integer that occupies 256 bits. That means one `uint256` can hold 256 independent flags. OpenZeppelin's `BitMaps` library uses this idea to store many boolean values efficiently. For example, instead of storing whether each user has registered in a separate storage slot, we can use individual bits inside `uint256` words.
+
+**note:**
+
+- A uint256 can represent one large number, ranging from 0 to 2^256 - 1.
+- The same `uint256` can also be used as 256 independent flags.
+- A bitmap uses the second interpretation.
 
 ### Why Binary Numbers Are Hard to Read
 
@@ -88,17 +177,17 @@ This is the practical problem that hexadecimal helps solve.
 
 ### Hexadecimal: Compact Notation for Binary Data
 
-Here is the key observation that makes hexadecimal so useful.
-
-Four bits have exactly 16 possible combinations:
+We've seen that binary numbers can become very long, especially when representing large values such as a `uint256` or a private key. We need a shorter way to write these binary values without changing the information they represent. This is where **hexadecimal** becomes useful. Remember that four bits can produce exactly 16 different combinations:
 
 \[
 2^4 = 16
 \]
 
-The hexadecimal system has exactly 16 symbols (0 through F). This means one hexadecimal digit maps perfectly and completely onto four bits.
+The hexadecimal number system also has 16 symbols: `0` through `9` and `A` through `F`.
 
-The mapping is:
+This gives us a convenient relationship: **every group of four binary bits can be represented by exactly one hexadecimal digit.**
+
+The following table shows how the two representations correspond:
 
 | Binary | Hex | Decimal |
 |:---:|:---:|---:|
@@ -119,21 +208,41 @@ The mapping is:
 | 1110 | E | 14 |
 | 1111 | F | 15 |
 
-Because four bits become one hexadecimal digit, eight bits (one byte) become exactly two hexadecimal digits. This is the main reason programmers use hexadecimal: it is a compact, human-readable shorthand for binary data that can be converted back to binary without any arithmetic.
+**From Binary to Hexadecimal**
 
-The number 255, which in binary is `11111111`, becomes `FF` in hexadecimal, two characters instead of eight. A 256-bit private key that would require 256 binary digits can be written in 64 hexadecimal characters instead. Still long, but much more readable.
+Let's use the number 255 as an example.
 
-### The `0x` Prefix
+In binary, it is:
 
-When you see a number written as `0xFF` or `0x1A3F` in Solidity, JavaScript, or other programming languages, the `0x` at the front is a prefix indicating that the number that follows is written in hexadecimal. It is not part of the numerical value itself. The prefix tells the reader and, where applicable, the compiler or parser which number system is being used.
+```text
+11111111
+```
 
-So `0xFF` means the hexadecimal number `FF`. And `0x00` means the hexadecimal number `00`, which is zero. In Ethereum, you will encounter this prefix constantly. Addresses, hash outputs, private keys, function selectors, and many other values are commonly displayed in hexadecimal with a `0x` prefix. Now you know exactly what that means.
+We can divide its eight bits into two groups of four:
 
-### `bytes32` and the Connection to Solidity
+```text
+1111 1111
+```
 
-In Solidity, the type `bytes32` represents a fixed-size byte sequence containing exactly 32 bytes. Since one byte equals two hexadecimal digits, a `bytes32` value written in hexadecimal has exactly 64 hexadecimal digits, not counting the `0x` prefix. This is why the output of `keccak256` in Solidity is a `bytes32`: the hash function always produces exactly 32 bytes of output, which can be displayed as 64 hexadecimal characters.
+Using the table above, each group of `1111` corresponds to `F`.
 
-When you see a transaction hash or a storage slot value expressed as a 66-character hexadecimal string starting with `0x`, you are looking at the prefix followed by 64 hexadecimal digits — 32 bytes exactly.
+Therefore:
+
+```text
+11111111 (binary) = FF (hexadecimal)
+```
+
+The same information that required eight binary digits now requires only two hexadecimal digits.
+
+This works for larger values too. Since one byte contains eight bits, it can always be represented using exactly two hexadecimal digits.
+
+For example:
+
+- 1 byte = 8 bits = 2 hexadecimal digits.
+- 20 bytes = 160 bits = 40 hexadecimal digits.
+- 32 bytes = 256 bits = 64 hexadecimal digits.
+
+This is why Ethereum commonly displays addresses, private keys, hashes, and other large values in hexadecimal.
 
 ---
 
