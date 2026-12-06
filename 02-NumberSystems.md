@@ -177,7 +177,7 @@ This is the practical problem that hexadecimal helps solve.
 
 ### Hexadecimal: Compact Notation for Binary Data
 
-We've seen that binary numbers can become very long, especially when representing large values such as a `uint256` or a private key. We need a shorter way to write these binary values without changing the information they represent. This is where **hexadecimal** becomes useful. Remember that four bits can produce exactly 16 different combinations:
+We've seen that binary numbers can become very long, especially when representing large values such as a `uint256` or a private key. We need a shorter way to write these binary values without changing the information they represent. And **hexadecimal** is great fit for this. Remember that four bits can produce exactly 16 different combinations:
 
 \[
 2^4 = 16
@@ -232,9 +232,7 @@ Therefore:
 11111111 (binary) = FF (hexadecimal)
 ```
 
-The same information that required eight binary digits now requires only two hexadecimal digits.
-
-This works for larger values too. Since one byte contains eight bits, it can always be represented using exactly two hexadecimal digits.
+The same information that required eight binary digits now requires only two hexadecimal digits. This works for larger values too. Since one byte contains eight bits, it can always be represented using exactly two hexadecimal digits.
 
 For example:
 

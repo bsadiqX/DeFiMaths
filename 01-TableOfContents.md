@@ -1,28 +1,17 @@
 DeFiMaths
 
+
 ## Chapter 1: Number Systems and Numerical Representation
 
-# 1.1 Number Systems: What They Are and Why They Exist
-What is a number system?
-The decimal number system (base 10)
-The binary number system (base 2)
-The hexadecimal number system (base 16)
+### Number Systems: What They Are and Why They Exist
 
-# 1.2 Bits and Bytes
-The bit: the smallest unit of information
-How multiple bits represent different values
-The byte: eight bits grouped together
-Bytes and digital information
-Data sizes and their representations
+### Bits, Bytes, and Bitmaps
 
-# 1.3 Why Binary Numbers Are Hard to Read
-Large binary representations
-Why hexadecimal is useful
-Four bits represent one hexadecimal digit
-Binary-to-hexadecimal conversion
-The relationship between bits, bytes, and hexadecimal digits
+### Why Binary Numbers Are Hard to Read
 
-# 1.4 How to Read a Hexadecimal Number
+### Hexadecimal: Compact Notation for Binary Data
+
+### 1.2 How to Read a Hexadecimal Number
 Positional notation in decimal
 Positional notation in hexadecimal
 Converting hexadecimal to decimal
